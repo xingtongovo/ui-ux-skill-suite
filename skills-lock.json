@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": {
+    "impeccable-uxui": {
+      "source": "clawhub.ai",
+      "sourceType": "well-known",
+      "computedHash": "883ca7c97b340fc4ca2b5ebd95426253a58dbdb454b1f58c3a12439e606cd095"
+    },
+    "mindstudio-interface-designer-skill": {
+      "source": "clawhub.ai",
+      "sourceType": "well-known",
+      "computedHash": "93dd3c3e5f63931f8379f387724205e8a5bcc5434925e35d84dc29a3a33c2838"
+    },
+    "taste-skill": {
+      "source": "clawhub.ai",
+      "sourceType": "well-known",
+      "computedHash": "67ca4797187bf3ed76c5dae3f9041c5b67058f1901a18dc3895308785cee34ba"
+    },
+    "ui-ux-pro-max": {
+      "source": "clawhub.ai",
+      "sourceType": "well-known",
+      "computedHash": "2401472f0e8d18a98daf3a279072d97f3a9352353514df54148886cd36ba18d3"
+    }
+  }
+}

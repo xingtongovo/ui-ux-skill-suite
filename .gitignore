@@ -1,0 +1,26 @@
+﻿# Claude project junctions; source files live under .agents/skills/
+.claude/
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+
+# Frontend/build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local tooling
+.vscode/
+.idea/
+*.log
+
+# Local scratch notes
+1.txt
+

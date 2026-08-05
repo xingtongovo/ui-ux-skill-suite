@@ -1,0 +1,7 @@
+interface:
+  display_name: "UI/UX Skill Router"
+  short_description: "Route UI/UX work to evidence-based Skills"
+  default_prompt: "Use $ui-ux-skill-router to classify this UI/UX request, activate the correct local Skills, default user-facing copy to Simplified Chinese unless the user overrides it, and report source evidence."
+
+policy:
+  allow_implicit_invocation: true
