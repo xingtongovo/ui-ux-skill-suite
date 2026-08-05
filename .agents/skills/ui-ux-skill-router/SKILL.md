@@ -62,12 +62,12 @@ Do not use `page-forge` as the primary Skill for dashboards, data tables, multi-
 Use the first available source directory in this order:
 
 ```text
-1. .agents/skills/<skill-name>/
-2. .claude/skills/<skill-name>/   (fallback; normally a Junction)
-3. $CODEX_HOME/skills/<skill-name>/   (global installation)
+1. .agents/skills/<skill-name>/             (project-canonical source)
+2. .claude/skills/<skill-name>/             (Claude Code project source or Junction)
+3. Agent-provided global skill roots         (host-specific)
 ```
 
-When the Skill is installed globally, resolve `$CODEX_HOME` from the current environment (normally `~/.codex`) and use the resolved global path for all source, reference, data, and script reads.
+A host may expose global skills through `$CODEX_HOME/skills/`, `~/.claude/skills/`, another configured directory, or its own Skill registry. Resolve the actual global root from the current agent environment; do not assume Codex or Claude paths when a project-local source is available.
 
 For the selected primary Skill:
 
@@ -77,7 +77,7 @@ For the selected primary Skill:
 - When several sources are required, verify their existence and hashes before implementation:
 
 ```powershell
-python .agents/skills/ui-ux-skill-router/scripts/verify_sources.py `
+python <skill-root>/ui-ux-skill-router/scripts/verify_sources.py `
   --skills <primary> <supporting-skill> `
   --files <required-reference-or-data-file>
 ```
@@ -85,7 +85,7 @@ python .agents/skills/ui-ux-skill-router/scripts/verify_sources.py `
 When the task contains user-facing copy, also read:
 
 ```text
-.agents/skills/ui-ux-skill-router/references/LOCALIZATION.md
+<skill-root>/ui-ux-skill-router/references/LOCALIZATION.md
 ```
 
 This helper verifies readable source evidence; it does not replace reading the source or running a data-generation script.
@@ -103,8 +103,8 @@ For supporting Skills:
 Read both:
 
 ```text
-.agents/skills/page-forge/SKILL.md
-.agents/skills/page-forge/REFERENCE.md
+<skill-root>/page-forge/SKILL.md
+<skill-root>/page-forge/REFERENCE.md
 ```
 
 Use `REFERENCE.md` as a curated conflict ledger and fallback reference. It is not proof that the four upstream Skills were dynamically called; the execution record must still list the actual upstream files read.
@@ -114,7 +114,7 @@ Use `REFERENCE.md` as a curated conflict ledger and fallback reference. It is no
 Read the relevant sections of:
 
 ```text
-.agents/skills/taste-skill/SKILL.md
+<skill-root>/taste-skill/SKILL.md
 ```
 
 For a new marketing page, use the Brief Inference and Three Dials sections. For a redesign, use the Redesign Protocol before changing code.
@@ -124,7 +124,7 @@ For a new marketing page, use the Brief Inference and Three Dials sections. For 
 Read:
 
 ```text
-.agents/skills/mindstudio-interface-designer-skill/SKILL.md
+<skill-root>/mindstudio-interface-designer-skill/SKILL.md
 ```
 
 For MindStudio User Input, include variable mapping and Bridge constraints. Do not claim MindStudio compatibility without checking the relevant sections.
@@ -134,9 +134,9 @@ For MindStudio User Input, include variable mapping and Bridge constraints. Do n
 The actual source of design intelligence is the data and scripts, not only the short `SKILL.md`:
 
 ```text
-.agents/skills/ui-ux-pro-max/data/
-.agents/skills/ui-ux-pro-max/scripts/search.py
-.agents/skills/ui-ux-pro-max/scripts/design_system.py
+<skill-root>/ui-ux-pro-max/data/
+<skill-root>/ui-ux-pro-max/scripts/search.py
+<skill-root>/ui-ux-pro-max/scripts/design_system.py
 ```
 
 When colors, typography, patterns, or Tokens matter, run the search script or read the exact CSV rows. Record the query, source CSV, and selected rows. Never invent a color or font and label it as a Pro Max result.
@@ -144,7 +144,7 @@ When colors, typography, patterns, or Tokens matter, run the search script or re
 Example:
 
 ```powershell
-python .agents/skills/ui-ux-pro-max/scripts/search.py `
+python <skill-root>/ui-ux-pro-max/scripts/search.py `
   "editorial SaaS dashboard" `
   --design-system `
   --project-name "Project Name" `
@@ -158,14 +158,14 @@ Do not use `--persist` unless the user wants files written. Confirm the output d
 Read the relevant sections of:
 
 ```text
-.agents/skills/impeccable-uxui/SKILL.md
+<skill-root>/impeccable-uxui/SKILL.md
 ```
 
 The seven references are currently inline in that file. Do not claim that `/audit`, `/critique`, `/polish`, or `teach-impeccable` ran; those command implementations are not present in this workspace. Apply the relevant sections manually and report which sections were used.
 
 #### `gsap-*`
 
-The GSAP Skill family is external to this repository. In the current environment, the eight GSAP sources are installed under `$CODEX_HOME/skills/gsap-*` and were synced from the user-level Claude Skill directory. Before claiming a GSAP Skill was used, resolve and read the actual source in the current environment. If it is unavailable, state that the implementation follows the project's available GSAP documentation or general implementation knowledge instead.
+The GSAP Skill family is bundled as ordinary `SKILL.md` directories in this repository. Before claiming a GSAP Skill was used, resolve and read the actual source through the current agent's project or global Skill root. The Skill documentation does not install the GSAP runtime package; the target application must still provide the `gsap` dependency when code execution requires it. If the source or runtime is unavailable, state the fallback explicitly.
 
 Route animation work as follows:
 

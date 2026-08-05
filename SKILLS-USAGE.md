@@ -4,7 +4,7 @@
 
 本文件说明当前目录的 UI/UX Skill 体系、各 Skill 的**方法论**和**怎么用**。真正的自动路由入口是 `ui-ux-skill-router`；`page-forge` 是它下面专门负责营销页的流程编排 Skill。
 
-安装位置：`.agents/skills/` 是项目源目录，`.claude/skills/` 是指向源目录的 Junction；全局安装位置通常是 `$CODEX_HOME/skills/`（Windows 默认 `C:\Users\asus\.codex\skills\`）。当前工作区没有 `.lingma/` 或 `.qoder/` Junction。GSAP 家族不在本仓库目录内，是外部 Skill 包。
+安装位置：`.agents/skills/` 是项目 canonical source；`.claude/skills/` 是某些开发环境的适配入口。全局 Skill 目录由宿主 Agent 决定，例如 Codex 的 `$CODEX_HOME/skills/`、Claude Code 的 `~/.claude/skills/` 或其他配置目录。当前工作区没有 `.lingma/` 或 `.qoder/` Junction；GSAP Skill 已作为项目源目录中的独立 `gsap-*` 文件夹提交。
 
 | # | Skill | 一句话定位 | 适合的活 |
 |---|-------|-----------|---------|
@@ -299,5 +299,3 @@ GSAP Skill 家族是动画实现手册，不改变页面设计方向：
 ## 默认语言
 
 当前 UI/UX Skill 默认生成简体中文（`zh-CN`）。如果用户没有特别说明，页面可见文案、表单状态、toast、无障碍文本、图表标签和 Demo 数据都要中文化；代码标识符、库名、Skill 名和要求保留的品牌名不翻译。用户明确说“用英文 / 日文”等时才覆盖，并在 `Skill Execution Record` 里记录语言。
-
-

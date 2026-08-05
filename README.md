@@ -1,6 +1,8 @@
 ﻿# UI/UX Skill Suite
 
-一套面向 Codex 的 UI/UX Skill 套件，用于自动识别前端场景、组合合适的 Skill，并要求记录真实来源和执行证据。
+一套面向 Codex、Claude Code 以及其他支持 `SKILL.md` 的 AI coding agent 的 UI/UX Skill 套件。
+
+它可以自动识别前端任务场景，组合页面设计、设计 Token、UX 审查和 GSAP 动画 Skill，并要求记录真实读取过的来源和执行证据。
 
 ## 包含内容
 
@@ -37,11 +39,11 @@
 └─ gsap-*/
 ```
 
-`.claude/skills/` 是本地环境中的 Junction，不应提交到 Git；`.agents/skills/` 才是仓库源文件。
+`.agents/skills/` 是仓库的 canonical source。当前项目中的 `.claude/skills/` 是开发环境 Junction，不应提交到 Git。
 
 ## 最短使用方式
 
-新建会话后直接描述需求：
+在任意支持本地 Skill 的 Agent 中，直接描述需求：
 
 ```text
 请使用 ui-ux-skill-router，自动识别这个需求属于营销页还是产品界面，
@@ -60,19 +62,21 @@
 | Token / 配色 / 字体 | `ui-ux-pro-max` | 必要时用 `impeccable-uxui` 复核 |
 | 动画专项 | 保留页面 Primary Skill | 对应 `gsap-*` |
 
-## 从 GitHub 安装
+## 安装方式
 
-如果仓库已经发布到 GitHub，可以通过支持 `/skills` 的 Codex 界面进入安装流程，选择从 GitHub 安装，并提供：
+### Codex
+
+如果宿主支持 `/skills`，可以从 GitHub 安装。提供以下仓库路径：
 
 ```text
-<github-owner>/ui-ux-skill-suite
+xingtongovo/ui-ux-skill-suite
 ```
 
-也可以直接运行 Codex 的安装脚本：
+也可以使用 Codex 的安装脚本。下面的命令只属于 Codex 适配方式，不是本套件的运行时依赖：
 
 ```powershell
 python $CODEX_HOME\skills\.system\skill-installer\scripts\install-skill-from-github.py `
-  --repo <github-owner>/ui-ux-skill-suite `
+  --repo xingtongovo/ui-ux-skill-suite `
   --path .agents/skills/ui-ux-skill-router `
          .agents/skills/page-forge `
          .agents/skills/taste-skill `
@@ -89,13 +93,38 @@ python $CODEX_HOME\skills\.system\skill-installer\scripts\install-skill-from-git
          .agents/skills/gsap-utils
 ```
 
-安装后 Skill 会进入：
+### Claude Code
+
+将需要的 Skill 目录复制到项目级或用户级 Skill 目录：
 
 ```text
-$CODEX_HOME/skills/
+项目级：.claude/skills/<skill-name>/
+用户级：~/.claude/skills/<skill-name>/
 ```
 
-项目内 `.agents/skills/` 版本优先于全局版本。
+也可以直接保留 `.agents/skills/`，并在 Claude Code 的项目规则中指定该目录为 Skill source root。
+
+### 其他 Agent
+
+把 `.agents/skills/` 下的 Skill 目录复制到宿主 Agent 的 Skill 根目录，或者让 Agent 在任务开始前读取对应的 `SKILL.md`。
+
+宿主 Agent 只需要能够访问：
+
+```text
+<skill-root>/<skill-name>/SKILL.md
+```
+
+不同平台的全局目录可能不同，不应把 `$CODEX_HOME` 或 `~/.claude` 当作唯一路径。
+
+## GSAP 运行时说明
+
+`gsap-*` Skill 是动画知识和工作流说明，不是 GSAP npm 运行库。目标前端项目仍然需要提供 GSAP 运行时，例如：
+
+```bash
+npm install gsap
+```
+
+没有运行时依赖时，可以读取 GSAP Skill 进行设计和代码建议，但不能声称页面已经执行了 GSAP 动画。
 
 ## 本地验证
 
@@ -103,8 +132,11 @@ $CODEX_HOME/skills/
 
 ```powershell
 python .agents/skills/ui-ux-skill-router/scripts/verify_sources.py `
+  --skill-root .agents/skills `
   --skills ui-ux-skill-router page-forge taste-skill `
-           mindstudio-interface-designer-skill ui-ux-pro-max impeccable-uxui
+           mindstudio-interface-designer-skill ui-ux-pro-max impeccable-uxui `
+           gsap-core gsap-frameworks gsap-performance gsap-plugins `
+           gsap-react gsap-scrolltrigger gsap-timeline gsap-utils
 
 python .agents/skills/ui-ux-skill-router/scripts/verify_locale.py `
   --locale zh-CN `
@@ -114,8 +146,9 @@ node --check demo/script.js
 node --check demo-saas/script.js
 ```
 
-完整说明请阅读：
+## 文档
 
+- [Agent 兼容性说明](docs/AGENT-COMPATIBILITY.md)
 - [UI/UX Skill 使用指南](docs/UI-UX-SKILL-GUIDE.md)
 - [Skill 组合与应用场景](SKILL-ROUTING.md)
 - [Skill 方法与来源核查](SKILLS-USAGE.md)

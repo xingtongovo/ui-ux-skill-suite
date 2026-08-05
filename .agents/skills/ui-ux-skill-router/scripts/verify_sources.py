@@ -37,10 +37,16 @@ def describe(path: Path, root: Path) -> dict[str, object]:
     }
 
 
-def iter_paths(root: Path, skills: Iterable[str], files: Iterable[str]) -> list[Path]:
+def iter_paths(
+    root: Path,
+    skills: Iterable[str],
+    files: Iterable[str],
+    skill_root: Path | None = None,
+) -> list[Path]:
     paths: list[Path] = []
+    resolved_skill_root = skill_root or (root / ".agents" / "skills")
     for skill in skills:
-        paths.append(root / ".agents" / "skills" / skill / "SKILL.md")
+        paths.append(resolved_skill_root / skill / "SKILL.md")
     for file_path in files:
         candidate = Path(file_path)
         paths.append(candidate if candidate.is_absolute() else root / candidate)
@@ -51,12 +57,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Verify UI/UX Skill source evidence")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Workspace root")
     parser.add_argument("--skills", nargs="*", default=[], help="Skill names to verify")
+    parser.add_argument(
+        "--skill-root",
+        type=Path,
+        default=None,
+        help="Directory containing Skill folders; defaults to <root>/.agents/skills",
+    )
     parser.add_argument("--files", nargs="*", default=[], help="Additional files to verify")
     parser.add_argument("--json", action="store_true", help="Output JSON")
     args = parser.parse_args()
 
     root = args.root.resolve()
-    paths = iter_paths(root, args.skills, args.files)
+    skill_root = args.skill_root
+    if skill_root is not None:
+        skill_root = skill_root if skill_root.is_absolute() else root / skill_root
+        skill_root = skill_root.resolve()
+    paths = iter_paths(root, args.skills, args.files, skill_root)
     if not paths:
         parser.error("provide at least one value through --skills or --files")
 

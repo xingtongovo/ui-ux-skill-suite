@@ -48,7 +48,7 @@ Skill Execution Record：记录真实读取的文件和实际运行的检查
 - Skill 是说明文件，不是可以在 JavaScript 中 `import` 的函数。
 - `ui-ux-skill-router` 是总入口，不替代具体设计 Skill。
 - `page-forge` 是营销页专用的完整流程编排器，不是全局路由器。
-- 当前仓库没有真实后端或 MindStudio 运行时；项目源目录没有 `gsap-*`，但本机 Codex 全局目录已经安装了 8 个 GSAP Skill。
+- 当前仓库没有真实后端或 MindStudio 运行时；Skill 本身是跨 Agent 的说明文件，MindStudio Bridge 和 GSAP 运行时需要由目标环境提供。
 
 ---
 
@@ -63,10 +63,11 @@ Skill Execution Record：记录真实读取的文件和实际运行的检查
 ├─ taste-skill/                         # 反模板 Landing / Portfolio
 ├─ mindstudio-interface-designer-skill/ # 产品界面、Dashboard、表单
 ├─ ui-ux-pro-max/                       # 设计数据、Token、配色、字体、模式
-└─ impeccable-uxui/                     # UI/UX 规则和最终审查
+├─ impeccable-uxui/                     # UI/UX 规则和最终审查
+└─ gsap-*/                             # GSAP 动画说明
 ```
 
-`.claude/skills/` 是指向 `.agents/skills/` 的 Junction，通常不需要修改。如果要把这套能力交给另一个项目或智能体，至少要让它能读取整个 `.agents/skills/` 目录。
+`.claude/skills/` 是当前开发环境中的 Junction，通常不需要提交。跨 Agent 使用时，以 `.agents/skills/` 为 canonical source，再复制到目标宿主的项目级或全局 Skill 目录。
 
 相关文件：
 
@@ -75,21 +76,20 @@ Skill Execution Record：记录真实读取的文件和实际运行的检查
 - [路由器原始规则](../.agents/skills/ui-ux-skill-router/SKILL.md)
 - [本地化约定](../.agents/skills/ui-ux-skill-router/references/LOCALIZATION.md)
 
-### 2.1 安装到全局
+### 2.1 安装到项目或全局
 
-如果希望在多个项目、新建会话或其他智能体中复用，建议把这六个目录复制到：
-
-```text
-$CODEX_HOME/skills/
-```
-
-在当前 Windows 环境中通常对应：
+如果希望在多个项目、新建会话或其他智能体中复用，可以把 `.agents/skills/` 下的目录复制到目标宿主的 Skill 根目录。
 
 ```text
-C:\Users\asus\.codex\skills\
+仓库 canonical source：.agents/skills/
+Codex 全局示例：      $CODEX_HOME/skills/
+Claude 全局示例：     ~/.claude/skills/
+项目级示例：          .claude/skills/ 或宿主规定的其他目录
 ```
 
-全局安装时不要只安装 `ui-ux-skill-router` 一个目录，因为它需要读取这些 Supporting Skills：
+不要把某个宿主的路径当作唯一标准。路由器会优先读取当前项目中的 `.agents/skills/`，然后读取项目级适配目录，最后读取宿主提供的全局 Skill 根目录。
+
+全局安装时不要只安装 `ui-ux-skill-router`，因为它需要读取这些 Supporting Skills：
 
 ```text
 ui-ux-skill-router
@@ -98,33 +98,21 @@ taste-skill
 mindstudio-interface-designer-skill
 ui-ux-pro-max
 impeccable-uxui
-```
-
-
-如果需要 GSAP 动画能力，还应同步安装这 8 个动画 Skill：
-
-```text
 gsap-core
-gsap-timeline
-gsap-scrolltrigger
-gsap-react
 gsap-frameworks
-gsap-plugins
 gsap-performance
+gsap-plugins
+gsap-react
+gsap-scrolltrigger
+gsap-timeline
 gsap-utils
 ```
 
-全局路由器会按以下顺序查找来源：
+Codex 可以通过 `/skills` 或 `skill-installer` 从 GitHub 安装；Claude Code 可以把目录复制到 `.claude/skills/`；其他 Agent 只需要把每个 Skill 目录放入其配置的 Skill root，并确保可以读取 `SKILL.md`。
 
-```text
-1. 当前项目的 .agents/skills/<skill-name>/
-2. 当前项目的 .claude/skills/<skill-name>/
-3. $CODEX_HOME/skills/<skill-name>/
-```
+安装完成后，通常需要新建会话或刷新宿主的 Skill registry。
 
-因此，项目内的版本可以覆盖全局版本；没有项目内版本时，才使用全局版本。安装完成后通常需要新建会话，才能让智能体重新加载全局 Skill。
 ---
-
 ## 3. 每个 Skill 负责什么
 
 | Skill | 角色 | 适用场景 | 不适合单独承担 |
@@ -135,7 +123,7 @@ gsap-utils
 | `mindstudio-interface-designer-skill` | 产品级界面设计与实现流程 | Dashboard、SaaS、Admin、表单、向导、Onboarding | 只做一张简单宣传页 |
 | `ui-ux-pro-max` | 数据驱动的设计系统辅助 | 配色、字体、Token、页面模式、图表 | 单独决定最终品牌审美 |
 | `impeccable-uxui` | 设计规则和最终审查 | 排版、色彩、空间、动效、交互、响应式、UX 文案 | 无范围地全量套用 |
-| `gsap-*` | 动画专项资料（外部依赖） | GSAP tween、timeline、ScrollTrigger 等 | 未确认可用时作为已调用依赖 |
+| `gsap-*` | 动画说明和 API 工作流 | GSAP tween、timeline、ScrollTrigger 等 | 目标项目没有 GSAP runtime 时声称已执行动画 |
 
 ### 两个容易混淆的入口
 
@@ -186,7 +174,7 @@ Vue / Nuxt / Svelte        → gsap-frameworks
 mapping / random / snap   → gsap-utils
 ```
 
-当前项目源目录没有本地 `gsap-*`；本机 Codex 全局目录已经提供 8 个 GSAP Skill。其他环境没有真实来源时，才使用 CSS/原生 JS 或其他已存在实现，并在记录中写明 `fallback` / `missing`。
+仓库已经包含 8 个 `gsap-*` Skill 目录；它们是说明文件，不会自动安装 GSAP runtime。目标项目没有真实来源或 runtime 时，使用 CSS/原生 JS 或其他已存在实现，并在记录中写明 `fallback` / `missing`。
 
 ---
 
@@ -480,7 +468,7 @@ Dashboard、Admin、表格和工作流输入优先走 `mindstudio-interface-desi
 
 ### 不要声称使用了不可用的 GSAP Skill
 
-当前项目源目录没有 `gsap-*`，但本机 Codex 全局目录 `$CODEX_HOME/skills/gsap-*` 已安装 8 个 GSAP Skill。其他机器或运行环境仍需先确认依赖存在；不存在时使用 CSS/原生 JS 或现有库，并写明 `fallback`。
+仓库已经包含 8 个 `gsap-*` Skill，但 Skill 文件不等于 GSAP runtime。其他机器或运行环境仍需确认 Skill 源文件和目标项目的 `gsap` 依赖；任一缺失时使用 CSS/原生 JS 或现有库，并写明 `fallback`。
 
 ### 不要只翻译标题
 
@@ -509,9 +497,6 @@ placeholder、错误提示、Toast、`aria-label`、图表和 Demo 数据也属�
 - 快速使用：本文件。
 - 组合边界和路由矩阵：[SKILL-ROUTING.md](../SKILL-ROUTING.md)。
 - 各 Skill 的方法论和断链说明：[SKILLS-USAGE.md](../SKILLS-USAGE.md)。
+- Agent 兼容性：[AGENT-COMPATIBILITY.md](AGENT-COMPATIBILITY.md)。
 - 修改自动路由规则：[ui-ux-skill-router/SKILL.md](../.agents/skills/ui-ux-skill-router/SKILL.md)。
 - 修改本地化规则：[LOCALIZATION.md](../.agents/skills/ui-ux-skill-router/references/LOCALIZATION.md)。
-
-
-
-

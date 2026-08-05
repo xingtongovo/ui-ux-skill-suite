@@ -14,7 +14,7 @@
 .agents/skills/ui-ux-skill-router/references/ROUTING.md
 ```
 
-完整 Skill 原文仍以 `.agents/skills/` 为准；本文件只说明组合和调度，不重复复制各 Skill 的全部规则。
+完整 Skill 原文仍以仓库的 `.agents/skills/` canonical source 为准；宿主 Agent 可将这些目录映射到自己的项目级或全局 Skill root。本文件只说明组合和调度，不重复复制各 Skill 的全部规则。
 
 ---
 
@@ -296,7 +296,7 @@ impeccable        可访问性、状态和视觉规则复核
 
 ## 4. GSAP 路由
 
-GSAP Skill 家族不在本仓库目录内；当前 Codex 全局目录 `$CODEX_HOME/skills/` 已同步 8 个 `gsap-*` Skill。其他环境仍需先确认实际文件存在并读取后，才能记为 `read`。
+GSAP Skill 家族已经作为 8 个独立 `gsap-*` 目录包含在本仓库中。使用前仍需通过当前 Agent 的项目或全局 Skill root 读取实际文件，才能记为 `read`。
 
 | 需求 | Skill | 组合建议 |
 |---|---|---|
@@ -432,9 +432,9 @@ UX Writing
 
 - `.agents/skills/` 是项目 Skill 源目录。
 - `.claude/skills/` 是指向项目源目录的 Junction。
-- `$CODEX_HOME/skills/` 是全局 Skill 源目录；项目内版本优先于全局版本。
+- 宿主 Agent 的全局 Skill 目录是适配层；项目内 `.agents/skills/` 版本优先于宿主全局版本。
 - `page-forge` 是本地编排 Skill，不在 `skills-lock.json` 的四个外部 Skill 锁定项中。
-- GSAP Skill 家族不在本仓库项目目录内；当前环境通过 `$CODEX_HOME/skills/gsap-*` 提供。
+- GSAP Skill 家族已经包含在 `.agents/skills/gsap-*`；目标项目还需要自行提供 GSAP runtime。
 - `impeccable-uxui` 文档中提到的部分命令和独立 reference 文件当前没有对应实现，应直接引用 `SKILL.md` 章节。
 - `ui-ux-pro-max/scripts/` 实际读取 `ui-ux-pro-max/data/`；`assets/data/` 是重复数据镜像，维护时要避免两份不一致。
 
@@ -472,5 +472,3 @@ Dashboard / SaaS / Admin
 ## 默认语言
 
 默认输出语言为简体中文（`zh-CN`）。用户未指定语言时，所有可见 UI 文案、交互状态、无障碍文本、图表标签和测试数据都使用中文；代码标识符、库名、Skill 名和用户明确要求保留的品牌名保持原样。用户明确指定其他语言时，以用户指定为准。详细约定见 `references/LOCALIZATION.md`。
-
-
